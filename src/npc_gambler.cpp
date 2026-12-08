@@ -48,9 +48,9 @@ namespace
         ACTION_GAMBA_MENU        = 2,
         ACTION_RPS_MENU          = 3,
         ACTION_DR_MENU           = 4,
-        ACTION_GAMBA_BET_BASE    = 100, // + 0..3
+        ACTION_GAMBA_BET_BASE    = 100, // + 0..5
         ACTION_RPS_BASE          = 200, // + 0 rock, 1 paper, 2 scissors
-        ACTION_DR_BET_BASE       = 300, // + 0..3
+        ACTION_DR_BET_BASE       = 300, // + 0..5
         ACTION_DR_TYPE_SUDDEN    = 400,
         ACTION_DR_TYPE_ROLLIE    = 401,
         ACTION_DR_TYPE_STANDARD  = 402,
@@ -72,17 +72,17 @@ namespace
     };
 
     constexpr uint32 COPPER_PER_GOLD = 10000;
-    constexpr size_t BET_COUNT = 4;
+    constexpr size_t BET_COUNT = 6;
 
     struct AsmonConfig
     {
-        std::array<uint32, BET_COUNT> gambaBets{ 1000, 10000, 250000, 1000000 }; // copper
+        std::array<uint32, BET_COUNT> gambaBets{ 100, 500, 1000, 2500, 5000, 10000 }; // copper
         uint32 gambaWinMax = 49;      // rolls 1..gambaWinMax win, 100 is the jackpot, the rest lose
         uint32 gambaWinMult = 2;      // total returned on a win, as a multiple of the stake
         uint32 gambaJackpotMult = 3;  // total returned on a jackpot
         uint32 pityLosses = 5;        // consecutive losses (all players) before the pity roll
         uint32 pityBonus = 25;        // subtracted from the next losing roll
-        std::array<uint32, BET_COUNT> drBetsGold{ 10, 100, 500, 1000 };
+        std::array<uint32, BET_COUNT> drBetsGold{ 1, 10, 125, 250, 500, 1000 };
         uint32 drCustomMin = 1;
         uint32 drCustomMax = 1000000;
         uint32 rpsWinCopper = 1;
@@ -613,19 +613,23 @@ public:
     void OnBeforeConfigLoad(bool /*reload*/) override
     {
         AsmonConfig cfg;
-        cfg.gambaBets[0] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet1", 1000);
-        cfg.gambaBets[1] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet2", 10000);
-        cfg.gambaBets[2] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet3", 250000);
-        cfg.gambaBets[3] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet4", 1000000);
+        cfg.gambaBets[0] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet1", 100);
+        cfg.gambaBets[1] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet2", 500);
+        cfg.gambaBets[2] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet3", 1000);
+        cfg.gambaBets[3] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet4", 2500);
+        cfg.gambaBets[4] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet5", 5000);
+        cfg.gambaBets[5] = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.Bet6", 10000);
         cfg.gambaWinMax = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.WinMax", 49);
         cfg.gambaWinMult = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.WinMultiplier", 2);
         cfg.gambaJackpotMult = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.JackpotMultiplier", 3);
         cfg.pityLosses = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.PityLosses", 5);
         cfg.pityBonus = sConfigMgr->GetOption<uint32>("Asmongold.Gamba.PityBonus", 25);
-        cfg.drBetsGold[0] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet1", 10);
-        cfg.drBetsGold[1] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet2", 100);
-        cfg.drBetsGold[2] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet3", 500);
-        cfg.drBetsGold[3] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet4", 1000);
+        cfg.drBetsGold[0] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet1", 1);
+        cfg.drBetsGold[1] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet2", 10);
+        cfg.drBetsGold[2] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet3", 125);
+        cfg.drBetsGold[3] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet4", 250);
+        cfg.drBetsGold[4] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet5", 500);
+        cfg.drBetsGold[5] = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.Bet6", 1000);
         cfg.drCustomMin = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.CustomMin", 1);
         cfg.drCustomMax = sConfigMgr->GetOption<uint32>("Asmongold.Deathroll.CustomMax", 1000000);
         cfg.rpsWinCopper = sConfigMgr->GetOption<uint32>("Asmongold.RPS.WinCopper", 1);

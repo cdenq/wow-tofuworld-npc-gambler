@@ -8,15 +8,17 @@
 # Money amounts are in copper unless the key says gold (1g = 10000 copper, 1s = 100 copper).
 
 #
-#   Asmongold.Gamba.Bet1 to Bet4
-#       The four Gamba bets, in copper.
-#       Default: 1000 (10s), 10000 (1g), 250000 (25g), 1000000 (100g)
+#   Asmongold.Gamba.Bet1 to Bet6
+#       The six Gamba bets, in copper.
+#       Default: 100 (1s), 500 (5s), 1000 (10s), 2500 (25s), 5000 (50s), 10000 (1g)
 #
 
-Asmongold.Gamba.Bet1 = 1000
-Asmongold.Gamba.Bet2 = 10000
-Asmongold.Gamba.Bet3 = 250000
-Asmongold.Gamba.Bet4 = 1000000
+Asmongold.Gamba.Bet1 = 100
+Asmongold.Gamba.Bet2 = 500
+Asmongold.Gamba.Bet3 = 1000
+Asmongold.Gamba.Bet4 = 2500
+Asmongold.Gamba.Bet5 = 5000
+Asmongold.Gamba.Bet6 = 10000
 
 #
 #   Asmongold.Gamba.WinMax
@@ -46,15 +48,17 @@ Asmongold.Gamba.PityLosses = 5
 Asmongold.Gamba.PityBonus = 25
 
 #
-#   Asmongold.Deathroll.Bet1 to Bet4
-#       The four Deathroll bets, in gold. A win pays back 2x the bet. Standard mode rolls to 10x the bet.
-#       Default: 10, 100, 500, 1000
+#   Asmongold.Deathroll.Bet1 to Bet6
+#       The six Deathroll bets, in gold. A win pays back 2x the bet. Standard mode rolls to 10x the bet.
+#       Default: 1, 10, 125, 250, 500, 1000
 #
 
-Asmongold.Deathroll.Bet1 = 10
-Asmongold.Deathroll.Bet2 = 100
-Asmongold.Deathroll.Bet3 = 500
-Asmongold.Deathroll.Bet4 = 1000
+Asmongold.Deathroll.Bet1 = 1
+Asmongold.Deathroll.Bet2 = 10
+Asmongold.Deathroll.Bet3 = 125
+Asmongold.Deathroll.Bet4 = 250
+Asmongold.Deathroll.Bet5 = 500
+Asmongold.Deathroll.Bet6 = 1000
 
 #
 #   Asmongold.Deathroll.CustomMin, Asmongold.Deathroll.CustomMax
