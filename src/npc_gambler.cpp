@@ -119,9 +119,9 @@ namespace
     enum class DrPhase : uint8
     {
         ChoosingType,  // bet picked, nothing paid yet
-        ReadyToStart,  // paid, waiting for "I start!" or "nevermind"
-        AsmonTurn,     // waiting for "Your go!"
-        PlayerTurn     // waiting for "My turn..."
+        ReadyToStart,  // paid, waiting for "I start." or "Actually, never mind."
+        AsmonTurn,     // waiting for "Your go."
+        PlayerTurn     // waiting for "My turn."
     };
 
     struct DeathrollState
@@ -262,8 +262,8 @@ namespace
     void ShowDrReady(Player* player, Creature* creature)
     {
         ClearGossipMenuFor(player);
-        AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "I start!", GOSSIP_SENDER_MAIN, ACTION_DR_START);
-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Actually, nevermind...", GOSSIP_SENDER_MAIN, ACTION_DR_NEVERMIND);
+        AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "I start.", GOSSIP_SENDER_MAIN, ACTION_DR_START);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Actually, never mind.", GOSSIP_SENDER_MAIN, ACTION_DR_NEVERMIND);
         SendGossipMenuFor(player, TEXT_DR_READY, creature->GetGUID());
     }
 
@@ -271,14 +271,14 @@ namespace
     void ShowDrAsmonTurn(Player* player, Creature* creature)
     {
         ClearGossipMenuFor(player);
-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Your go!", GOSSIP_SENDER_MAIN, ACTION_DR_ASMON_GO);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Your go.", GOSSIP_SENDER_MAIN, ACTION_DR_ASMON_GO);
         SendGossipMenuFor(player, TEXT_DR_ASMON_TURN, creature->GetGUID());
     }
 
     void ShowDrPlayerTurn(Player* player, Creature* creature)
     {
         ClearGossipMenuFor(player);
-        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "My turn...", GOSSIP_SENDER_MAIN, ACTION_DR_PLAYER_TURN);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "My turn.", GOSSIP_SENDER_MAIN, ACTION_DR_PLAYER_TURN);
         SendGossipMenuFor(player, TEXT_DR_PLAYER_TURN, creature->GetGUID());
     }
 
