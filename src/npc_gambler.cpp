@@ -48,6 +48,7 @@ namespace
         ACTION_GAMBA_MENU        = 2,
         ACTION_RPS_MENU          = 3,
         ACTION_DR_MENU           = 4,
+        ACTION_LICENSE_SHOP      = 5,
         ACTION_GAMBA_BET_BASE    = 100, // + 0..5
         ACTION_RPS_BASE          = 200, // + 0 rock, 1 paper, 2 scissors
         ACTION_DR_BET_BASE       = 300, // + 0..5
@@ -70,6 +71,10 @@ namespace
         SOUND_GOBLIN_PISSED      = 5960,
         SOUND_JACKPOT            = 3337
     };
+
+    // The coaches' license quest: quest, items, and vendor list are custom SQL of the internal repo (tofu_2026_12_23_02_coaching_licenses).
+    constexpr uint32 QUEST_FIND_THE_INSTRUCTOR = 900000;
+    constexpr uint32 VENDOR_LIST_LICENSES = 900105; // npc_vendor list only, no creature_template
 
     constexpr uint32 COPPER_PER_GOLD = 10000;
     constexpr size_t BET_COUNT = 6;
@@ -210,9 +215,12 @@ namespace
     void ShowMain(Player* player, Creature* creature)
     {
         ClearGossipMenuFor(player);
+        player->PrepareQuestMenu(creature->GetGUID());
         AddGossipItemFor(player, GOSSIP_ICON_BATTLE, "Deathroll", GOSSIP_SENDER_MAIN, ACTION_DR_MENU);
         AddGossipItemFor(player, GOSSIP_ICON_MONEY_BAG, "Gamba", GOSSIP_SENDER_MAIN, ACTION_GAMBA_MENU);
         AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, "Rock-Paper-Scissors", GOSSIP_SENDER_MAIN, ACTION_RPS_MENU);
+        if (player->GetQuestRewardStatus(QUEST_FIND_THE_INSTRUCTOR))
+            AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Got any more licenses?", GOSSIP_SENDER_MAIN, ACTION_LICENSE_SHOP);
         SendGossipMenuFor(player, TEXT_MAIN, creature->GetGUID());
     }
 
@@ -795,6 +803,12 @@ public:
                 break;
             case ACTION_RPS_MENU:
                 ShowRps(player, creature);
+                break;
+            case ACTION_LICENSE_SHOP:
+                if (player->GetQuestRewardStatus(QUEST_FIND_THE_INSTRUCTOR))
+                    player->GetSession()->SendListInventory(creature->GetGUID(), VENDOR_LIST_LICENSES);
+                else
+                    CloseGossipMenuFor(player);
                 break;
             case ACTION_DR_MENU:
             {
