@@ -20,6 +20,11 @@
 #include "StringConvert.h"
 #include "WorldSession.h"
 
+#if __has_include("JournalTofuIsland.h")
+#include "JournalTofuIsland.h"
+#define TOFU_HAS_JOURNAL_ISLAND
+#endif
+
 #include <algorithm>
 #include <array>
 #include <mutex>
@@ -134,6 +139,7 @@ namespace
         DrPhase phase = DrPhase::ChoosingType;
         uint32 betGold = 0;
         uint32 current = 0; // the next roll is 0..current
+        uint32 start = 0;   // the first roll's number; 1 is Sudden Death
     };
 
     // Shared state. Gossip and AI updates can run on different threads, so everything below is guarded by sMutex.
@@ -343,6 +349,9 @@ namespace
             creature->Whisper("Lady luck isn't on your side tonight, " + player->GetName() + ". I'll knock " + std::to_string(cfg.pityBonus) + " off that one.", LANG_UNIVERSAL, player);
 
         creature->Whisper("The dice come to rest at " + std::to_string(roll) + " (1-100).", LANG_UNIVERSAL, player);
+#ifdef TOFU_HAS_JOURNAL_ISLAND
+        Journal::Island::OnGamba(player, bet, outcome == Outcome::Win, outcome == Outcome::Jackpot);
+#endif
 
         ChatHandler handler(player->GetSession());
         switch (outcome)
@@ -388,6 +397,9 @@ namespace
 
         AsmonConfig const cfg = GetConfig();
         uint32 const outcome = urand(0, 2); // 0 player wins, 1 tie, 2 player loses
+#ifdef TOFU_HAS_JOURNAL_ISLAND
+        Journal::Island::OnRockPaperScissors(player, outcome == 0);
+#endif
         uint32 asmon;
         if (outcome == 0)
             asmon = (choice + 2) % 3; // the throw the player's choice beats
@@ -445,6 +457,14 @@ namespace
         sGames.erase(guid);
     }
 
+    // Tells the Journal's achievements how a paid deathroll ended; walking away from one is a loss.
+    void ReportDeathroll([[maybe_unused]] Player* player, [[maybe_unused]] DeathrollState const& state, [[maybe_unused]] bool won)
+    {
+#ifdef TOFU_HAS_JOURNAL_ISLAND
+        Journal::Island::OnDeathroll(player, state.betGold, state.start == 1, won);
+#endif
+    }
+
     void SelectDrBet(Player* player, Creature* creature, size_t index)
     {
         AsmonConfig const cfg = GetConfig();
@@ -485,6 +505,7 @@ namespace
         player->ModifyMoney(-int32(bet));
         state.phase = DrPhase::ReadyToStart;
         state.current = n;
+        state.start = n;
         SetGame(player, state);
 
         creature->Whisper(std::to_string(state.betGold) + " gold on the line, rolling to " + std::to_string(n) + ". You start.", LANG_UNIVERSAL, player);
@@ -530,6 +551,7 @@ namespace
         {
             EraseGame(player->GetGUID());
             DeathrollPlayerLost(player, creature, state.betGold);
+            ReportDeathroll(player, state, false);
             ShowMain(player, creature);
             return;
         }
@@ -557,6 +579,7 @@ namespace
         {
             EraseGame(player->GetGUID());
             DeathrollPlayerWon(player, creature, state.betGold);
+            ReportDeathroll(player, state, true);
             ShowMain(player, creature);
             return;
         }
@@ -675,7 +698,11 @@ public:
     // A deathroll in progress is forfeited on logout.
     void OnPlayerLogout(Player* player) override
     {
+        DeathrollState state;
+        bool const forfeited = GetGame(player, state) && state.phase != DrPhase::ChoosingType;
         EraseGame(player->GetGUID());
+        if (forfeited)
+            ReportDeathroll(player, state, false);
     }
 };
 
@@ -751,12 +778,14 @@ public:
     {
         // Reopening the window mid-deathroll forfeits it (the bet was already taken).
         bool forfeited = false;
+        DeathrollState game;
         {
             std::lock_guard<std::mutex> lock(sMutex);
             auto it = sGames.find(player->GetGUID());
             if (it != sGames.end())
             {
-                forfeited = it->second.phase != DrPhase::ChoosingType;
+                game = it->second;
+                forfeited = game.phase != DrPhase::ChoosingType;
                 sGames.erase(it);
             }
         }
@@ -765,6 +794,7 @@ public:
         {
             creature->Whisper("You walked away from a deathroll, " + player->GetName() + "? That gold is mine now.", LANG_UNIVERSAL, player);
             creature->HandleEmoteCommand(EMOTE_ONESHOT_LAUGH);
+            ReportDeathroll(player, game, false);
         }
 
         ShowMain(player, creature);
